@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Historia San Valentín</title>
+
+<style>
+body{
+margin:0;
+font-family:sans-serif;
+background:#111;
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+.screen{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+#inicio{
+display:flex;
+background:#222;
+}
+
+.flag{
+width:180px;
+height:120px;
+margin:20px;
+cursor:pointer;
+transition:0.3s;
+border-radius:10px;
+border:3px solid white;
+position:relative;
+}
+
+.flag.locked{
+filter:grayscale(100%);
+cursor:not-allowed;
+}
+
+.flag.locked::after{
+content:"🔒";
+position:absolute;
+font-size:40px;
+top:30%;
+left:40%;
+}
+
+.progress{
+position:absolute;
+bottom:20px;
+font-size:18px;
+}
+
+#scene img{
+width:100vw;
+height:100vh;
+object-fit:contain;
+}
+
+.dialog{
+position:absolute;
+bottom:80px;
+background:white;
+color:black;
+padding:15px 25px;
+border-radius:20px;
+max-width:70%;
+font-size:18px;
+z-index:2;
+}
+
+.nextBtn{
+position:absolute;
+bottom:20px;
+right:20px;
+background:pink;
+border:none;
+padding:10px 20px;
+border-radius:20px;
+cursor:pointer;
+font-size:16px;
+z-index:2;
+}
+
+.choiceBtn{
+position:absolute;
+padding:10px 20px;
+border-radius:20px;
+border:none;
+cursor:pointer;
+z-index:3;
+}
+
+#fade{
+position:absolute;
+width:100%;
+height:100%;
+background:black;
+display:none;
+justify-content:center;
+align-items:center;
+font-size:40px;
+z-index:5;
+}
+</style>
+</head>
+
+<body>
+
+<div id="inicio" class="screen">
+<img src="https://flagcdn.com/w320/za.png" class="flag" id="south">
+<img src="https://flagcdn.com/w320/fr.png" class="flag locked" id="france">
+<img src="https://flagcdn.com/w320/jp.png" class="flag" id="japan">
+<div id="progressFR" class="progress">0%</div>
+</div>
+
+<div id="scene" class="screen">
+<img id="sceneImg">
+<div id="dialog" class="dialog"></div>
+<button class="nextBtn" id="next">Siguiente</button>
+</div>
+
+<div id="fade" class="screen"></div>
+
+<script>
+
+let southDone=false;
+let japanDone=false;
+let franceUnlocked=false;
+
+let step=0;
+let currentScene="";
+
+const scene = document.getElementById("scene");
+const inicio = document.getElementById("inicio");
+const dialog = document.getElementById("dialog");
+const img = document.getElementById("sceneImg");
+const fade = document.getElementById("fade");
+const nextBtn = document.getElementById("next");
+
+function typeText(text){
+dialog.innerHTML="";
+let i=0;
+let interval=setInterval(()=>{
+dialog.innerHTML+=text[i];
+i++;
+if(i>=text.length) clearInterval(interval);
+},30);
+}
+
+function goInicio(){
+scene.style.display="none";
+inicio.style.display="flex";
+nextBtn.style.display="block";
+}
+
+function showScene(image,text){
+scene.style.display="flex";
+inicio.style.display="none";
+img.src=image;
+typeText(text);
+}
+
+function updateFranceProgress(){
+if(southDone && japanDone){
+franceUnlocked=true;
+document.getElementById("france").classList.remove("locked");
+document.getElementById("progressFR").innerText="100%";
+}
+else if(southDone || japanDone){
+document.getElementById("progressFR").innerText="50%";
+}
+}
+
+document.getElementById("south").onclick=()=>{
+if(southDone) return;
+currentScene="south";
+step=0;
+showScene("img1.jpg","Tres cosas. Solo tres cosas.");
+};
+
+document.getElementById("japan").onclick=()=>{
+if(japanDone) return;
+currentScene="japan";
+step=0;
+showScene("img6.jpg","Hoy solo tenemos dos opciones...");
+};
+
+document.getElementById("france").onclick=()=>{
+if(!franceUnlocked) return;
+currentScene="france";
+step=0;
+showScene("img7.jpg","...");
+};
+
+nextBtn.onclick=()=>{
+if(currentScene==="south") southFlow();
+if(currentScene==="japan") japanFlow();
+if(currentScene==="france") franceFlow();
+};
+
+function southFlow(){
+
+step++;
+
+if(step===1) showScene("img2.jpg","Primero la remera. Después los chocolates. Y por último, las flores");
+
+else if(step===2) showScene("img3.jpg","¿Buscando algo especial?");
+
+else if(step===3) typeText("Una remera con el nombre Pamela.");
+
+else if(step===4) typeText("¿Tú estás ciego?");
+
+else if(step===5) typeText("Solamente de un ojo *compró la remera*");
+
+else if(step===6) showScene("img4.jpg","¿Chocolates?");
+
+else if(step===7) typeText("Sí...");
+
+else if(step===8) typeText("Ok");
+
+else if(step===9) typeText("*Compró la caja*");
+
+else if(step===10) showScene("img5.jpg","¿Por qué estás en todos lados?");
+
+else if(step===11) typeText("Soy omnipresente");
+
+else if(step===12) typeText("...");
+
+else if(step===13) typeText("¿Vas a comprar algo?");
+
+else if(step===14) typeText("Dame un ramo con una mezcla de todas las flores que hay en la mesa");
+
+else if(step===15){
+
+fade.style.display="flex";
+fade.innerHTML="Tres horas después...";
+
+setTimeout(()=>{
+
+fade.style.display="none";
+
+southDone=true;
+document.getElementById("south").classList.add("locked");
+
+updateFranceProgress();
+goInicio();
+
+},2000);
+}
+}
+
+function japanFlow(){
+step++;
+
+if(step===1){
+nextBtn.style.display="none";
+
+let giri=document.createElement("button");
+giri.innerText="Giri-choco";
+giri.className="choiceBtn";
+giri.style.background="red";
+giri.style.top="50%";
+giri.style.left="40%";
+
+let honmei=document.createElement("button");
+honmei.innerText="Honmei-choco";
+honmei.className="choiceBtn";
+honmei.style.background="green";
+honmei.style.top="50%";
+honmei.style.left="60%";
+
+scene.appendChild(giri);
+scene.appendChild(honmei);
+
+giri.onclick=()=>{
+giri.remove();
+};
+
+honmei.onclick=()=>{
+giri.remove();
+honmei.remove();
+typeText("Muchas gracias ❤️");
+nextBtn.style.display="block";
+japanDone=true;
+updateFranceProgress();
+};
+}
+
+else if(step===2){
+goInicio();
+}
+}
+
+function franceFlow(){
+step++;
+
+if(step===1) typeText("Hola...");
+else if(step===2) typeText("Feliz San Valentín ❤️");
+else if(step===3){
+goInicio();
+}
+}
+
+</script>
+
+</body>
+</html>
